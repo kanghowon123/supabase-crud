@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+참고 영상
+https://www.youtube.com/watch?v=AAh70ZU2lAU
 
-## Getting Started
+**슈퍼베이스 세팅**
 
-First, run the development server:
+- Project에서 New project로 하나 만들어주기
+- 밑에 내리면 문서가 있음
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```tsx
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = "https://qzkktigrixdurjkqckxk.supabase.co";
+const supabaseKey = process.env.SUPABASE_KEY;
+const supabase = createClient(supabaseUrl, supabaseKey);
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`@supabase/supabase-js`를 설치 해줌
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```terminal
+pnpm add @supabase/supabase-js
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+package.json을 확인해보면 dependencies에 추가가 된것을 확인 가능
 
-## Learn More
+공식문서 참고 (DOCS - Next.js)
+https://supabase.com/docs/guides/getting-started/quickstarts/nextjs
 
-To learn more about Next.js, take a look at the following resources:
+- .env.local 생성해서 발급받은 URL과 KEY값을 넣어준다
+- src경로에 `supabaseClient.tsx`를 만들어줌
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```tsx
+import { createClient } from "@supabase/supabase-js";
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
 
-## Deploy on Vercel
+export const supabase = createClient(supabaseUrl, supabaseKey);
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+필요시 불러다 쓸거기 떄문에 export를 해둔다!
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 슈퍼베이스 가서 테이블 만들어주기
+
+**슈퍼베이스 정리**
+
+```tsx
+// 1. 데이터 추가(INSERT)
+  .from("books") // 테이블 명
+  .insert({
+    name,
+    author
+  }) // 추가할 컬럼
+
+// 2. 데이터 불러오기(SELECT)
+  .from("books") // 테이블 명
+  .select("*") // 테이블의 모든 컬럼
+  .order("created_at", { ascending: false }); // 최신순 정렬
+
+// 특정 조건으로 불러오기
+  .from("books")
+  .select("*")
+  .eq("author", "J.K. Rowling");   // author == 값
+
+// 3. 수정(UPDATE)
+  .from("books")
+  .update({ name }) // 업데이트 할 컬럼
+  .eq("id", lisiId)
+  .select();
+
+// 4. 삭제(DELETE)
+  .from("books")
+  .delete()
+  .eq("id", lisiId);
+```
+
+**shadcn 설치해주기**
+https://ui.shadcn.com/docs/installation/next
+
+`pnpm dlx shadcn@latest init`
